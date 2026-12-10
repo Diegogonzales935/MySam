@@ -12,6 +12,7 @@
 
 <p class="text-secondary">
   Comandas en orden de llegada. Cambia su estado según avance la preparación.
+  Se actualizan automáticamente cada 15 segundos.
 </p>
 
 <!-- Mensajes de confirmación o error de las operaciones -->
@@ -46,6 +47,7 @@
               <span class="badge bg-dark me-1">{{ i + 1 }}</span>
               <strong>#{{ o.id }}</strong> ·
               {{ o.tipo === 'Mesa' ? 'Mesa ' + o.mesa : 'Para llevar' }}
+              @if (o.cliente) { <br /><small>Cliente: {{ o.cliente }}</small> }
             </span>
             <span class="badge badge-estado {{ color[o.estado] }}">
               {{ o.estado }}

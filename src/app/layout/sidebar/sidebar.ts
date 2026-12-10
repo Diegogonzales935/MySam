@@ -1,6 +1,6 @@
 import { Component, computed, inject, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { Data, Rol } from '../../services/data';
+import { Data, Rol } from '../../core/services/data';
 
 interface Enlace {
   ruta: string;
@@ -27,6 +27,7 @@ export class Sidebar {
     { ruta: '/caja', texto: 'Caja', icono: 'bi-cash-coin', roles: ['Cajero'] },
     { ruta: '/reportes', texto: 'Reportes', icono: 'bi-bar-chart', roles: ['Propietario'] },
     { ruta: '/carta', texto: 'Carta de productos', icono: 'bi-book', roles: ['Propietario'] },
+    { ruta: '/admin/usuarios', texto: 'Usuarios y roles', icono: 'bi-people', roles: ['Propietario'] },
   ];
 
   protected readonly menu = computed(() => {

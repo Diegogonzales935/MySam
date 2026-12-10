@@ -18,12 +18,9 @@
         <input id="categoria" name="categoria" class="form-control" list="categorias" [(ngModel)]="categoria" />
         <!-- Categorías disponibles como sugerencias para el campo -->
         <datalist id="categorias">
-          <option value="Arroces"></option>
-          <option value="Tallarines"></option>
-          <option value="Platos de fondo"></option>
-          <option value="Sopas"></option>
-          <option value="Entradas"></option>
-          <option value="Bebidas"></option>
+          @for (c of data.categorias(); track c.id_categoria) {
+            <option [value]="c.nombre"></option>
+          }
         </datalist>
       </div>
       <!-- Campo numérico para indicar el precio en soles -->

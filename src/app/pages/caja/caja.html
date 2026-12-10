@@ -1,7 +1,7 @@
 <!-- Título principal de la sección de caja -->
 <h1 class="h3 titulo-pagina"><i class="bi bi-cash-coin"></i> Caja</h1>
 <!-- Instrucciones breves para realizar la búsqueda y el registro del pago -->
-<p class="text-secondary">Busca la cuenta por número de mesa, selecciona los productos a pagar y registra el pago.</p>
+<p class="text-secondary">Busca la cuenta por número de mesa, selecciona los productos a pagar y registra el pago. Las cuentas se actualizan automáticamente cada 15 segundos.</p>
 
 <!-- Contenedor principal de las columnas de cuentas y detalle -->
 <div class="row g-4">
@@ -20,7 +20,8 @@
         <button type="button" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
           [class.active]="c.id === cuentaId()" (click)="abrir(c.id)">
           <span>
-            <strong>{{ c.tipo === 'Mesa' ? 'Mesa ' + c.mesa : 'Para llevar #' + c.id }}</strong>
+            <strong>{{ c.tipo === 'Mesa' ? 'Mesa ' + c.mesa : 'Orden para llevar #' + (c.ordenId ?? c.id) }}</strong>
+            @if (c.cliente) { <br /><small>Cliente: {{ c.cliente }}</small> }
             <br /><small>{{ c.mesero }}</small>
           </span>
           <span class="fw-bold">{{ data.saldo(c.id) | currency: 'PEN' : 'S/ ' }}</span>
@@ -38,7 +39,8 @@
       <!-- Encabezado de la cuenta seleccionada con su estado -->
       <div class="card mb-3">
         <div class="card-header d-flex justify-content-between">
-          <strong>{{ c.tipo === 'Mesa' ? 'Mesa ' + c.mesa : 'Para llevar #' + c.id }}</strong>
+          <strong>{{ c.tipo === 'Mesa' ? 'Mesa ' + c.mesa : 'Orden para llevar #' + (c.ordenId ?? c.id) }}</strong>
+          @if (c.cliente) { <span class="small">Cliente: {{ c.cliente }}</span> }
           <span class="badge" [class.bg-danger]="c.estado === 'Abierta'" [class.bg-success]="c.estado === 'Pagada'">{{ c.estado }}</span>
         </div>
         <div class="card-body">
@@ -47,7 +49,7 @@
             <div class="table-responsive">
               <table class="table table-sm align-middle">
                 <thead>
-                  <tr><th></th><th>Producto</th><th class="text-end">Cant.</th><th class="text-end">Subtotal</th></tr>
+                  <tr><th></th><th>Orden</th><th>Producto</th><th class="text-end">Cant.</th><th class="text-end">Subtotal</th></tr>
                 </thead>
                 <tbody>
                   @for (l of pendientes(); track l.id) {
@@ -55,6 +57,7 @@
                     <tr>
                       <td><input type="checkbox" class="form-check-input" [attr.aria-label]="'Pagar ' + l.producto.nombre"
                         [checked]="seleccion().includes(l.id)" (change)="alternar(l.id, $any($event.target).checked)" /></td>
+                      <td>#{{ l.ordenId }}</td>
                       <td>{{ l.producto.nombre }}</td>
                       <td class="text-end">{{ l.cantidad }}</td>
                       <td class="text-end">{{ l.producto.precio * l.cantidad | currency: 'PEN' : 'S/ ' }}</td>
@@ -81,11 +84,16 @@
                 <div class="fs-5">A pagar: <strong>{{ importe() | currency: 'PEN' : 'S/ ' }}</strong></div>
               </div>
               <!-- Botón para confirmar y registrar el pago -->
-              <button type="button" class="btn btn-mysam" (click)="pagar()"><i class="bi bi-check2"></i> Registrar pago</button>
+              <button type="button" class="btn btn-mysam" [disabled]="registrandoPago() || seleccion().length === 0" (click)="pagar()">
+                <i class="bi bi-check2"></i> {{ registrandoPago() ? 'Registrando…' : 'Registrar pago' }}
+              </button>
             </div>
           } @else {
-            <!-- Estado mostrado cuando la cuenta ya fue pagada por completo -->
-            <p class="mb-0 text-success"><i class="bi bi-check-circle"></i> Cuenta pagada en su totalidad.</p>
+            @if (c.estado === 'Pagada') {
+              <p class="mb-0 text-success"><i class="bi bi-check-circle"></i> Cuenta pagada en su totalidad.</p>
+            } @else {
+              <p class="mb-0 text-secondary">No hay productos pendientes. La cuenta permanece abierta para nuevos pedidos.</p>
+            }
           }
 
           <!-- Mensaje de confirmación o error generado al registrar el pago -->
