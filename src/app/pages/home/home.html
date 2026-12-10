@@ -155,33 +155,6 @@
           <li class="d-flex gap-3"><i class="bi bi-clock icono-sm"></i><div><strong>Horario</strong><br />Lunes a domingo, 12:00 – 22:00</div></li>
         </ul>
       </div>
-      <div class="col-lg-7">
-        <div class="card tarjeta">
-          <div class="card-body">
-            <h3 class="h5 mb-3">Escríbenos</h3>
-            <form (ngSubmit)="enviar()" novalidate>
-              <div class="row g-3">
-                <div class="col-sm-6">
-                  <label for="cNombre" class="form-label">Nombre</label>
-                  <input id="cNombre" name="nombre" class="form-control" [(ngModel)]="nombre" autocomplete="name" />
-                </div>
-                <div class="col-sm-6">
-                  <label for="cCorreo" class="form-label">Correo</label>
-                  <input id="cCorreo" name="correo" type="email" class="form-control" [(ngModel)]="correo" autocomplete="email" />
-                </div>
-                <div class="col-12">
-                  <label for="cMensaje" class="form-label">Mensaje</label>
-                  <textarea id="cMensaje" name="mensaje" rows="4" class="form-control" [(ngModel)]="mensajeTexto"></textarea>
-                </div>
-              </div>
-              @if (enviado(); as e) {
-                <div class="alert mt-3 mb-0 py-2" [class.alert-success]="e.ok" [class.alert-danger]="!e.ok" role="alert">{{ e.texto }}</div>
-              }
-              <button class="btn btn-mysam mt-3" type="submit"><i class="bi bi-send"></i> Enviar mensaje</button>
-            </form>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 </section>
