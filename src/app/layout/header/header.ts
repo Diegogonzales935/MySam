@@ -1,6 +1,6 @@
 import { Component, inject, output } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Data } from '../../services/data';
+import { Data } from '../../core/services/data';
 
 @Component({
   imports: [RouterLink],

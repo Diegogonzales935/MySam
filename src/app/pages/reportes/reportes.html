@@ -1,5 +1,5 @@
 <h1 class="h3 titulo-pagina"><i class="bi bi-bar-chart"></i> Reportes de ventas</h1>
-<p class="text-secondary">Selecciona un periodo para consultar las ventas del restaurante.</p>
+<p class="text-secondary">Selecciona un periodo para consultar las ventas del restaurante. Los resultados se actualizan automáticamente cada 30 segundos.</p>
 
 <div class="card mb-4">
   <div class="card-body d-flex flex-wrap gap-3 align-items-end">
@@ -11,8 +11,15 @@
       <label for="hasta" class="form-label small mb-1">Hasta</label>
       <input id="hasta" type="date" class="form-control" [ngModel]="hasta()" (ngModelChange)="hasta.set($event)" />
     </div>
+    <button type="button" class="btn btn-mysam" [disabled]="cargando()" (click)="consultar()">
+      {{ cargando() ? 'Consultando…' : 'Consultar' }}
+    </button>
   </div>
 </div>
+
+@if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+}
 
 @if (pagos().length === 0) {
   <div class="alert alert-warning">No existen ventas para el periodo seleccionado.</div>
