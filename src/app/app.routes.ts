@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './guards/auth-guard';
+import { authGuard } from './core/guards/auth-guards';
 import { Layout } from './layout/layout';
 import { Login } from './pages/login/login';
 import { Inicio } from './pages/inicio/inicio';
@@ -10,6 +10,7 @@ import { Caja } from './pages/caja/caja';
 import { Reportes } from './pages/reportes/reportes';
 import { Carta } from './pages/carta/carta';
 import { Home } from './pages/home/home';
+import { UsuariosAdmin } from './pages/admin/usuarios/usuarios';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', component: Home, title: 'Chifa MY SAM' },
@@ -55,6 +56,12 @@ export const routes: Routes = [
         path: 'carta',
         component: Carta,
         title: 'Carta | MY SAM',
+        data: { roles: ['Propietario'] },
+      },
+      {
+        path: 'admin/usuarios',
+        component: UsuariosAdmin,
+        title: 'Usuarios y roles | MY SAM',
         data: { roles: ['Propietario'] },
       },
     ],

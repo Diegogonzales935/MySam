@@ -1,8 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Data, Producto } from '../../services/data';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, EMPTY, exhaustMap, timer } from 'rxjs';
+import { Data, Producto } from '../../core/services/data';
 
 @Component({
   imports: [RouterLink, FormsModule, CurrencyPipe],
@@ -10,12 +12,25 @@ import { Data, Producto } from '../../services/data';
   styleUrl: './home.css',
   templateUrl: './home.html',
 })
-export class Home {
+export class Home implements OnInit {
   private readonly data = inject(Data);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly anio = new Date().getFullYear();
   protected readonly menuAbierto = signal(false);
   protected readonly sesion = this.data.usuarioActual;
+
+  ngOnInit(): void {
+    timer(0, 30_000).pipe(
+      exhaustMap(() => this.data.cargarProductos().pipe(
+        catchError((error) => {
+          console.error('No se pudo actualizar la carta pública', error);
+          return EMPTY;
+        }),
+      )),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe();
+  }
 
   readonly secciones = [
     { id: 'home', texto: 'Home' },

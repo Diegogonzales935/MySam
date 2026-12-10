@@ -1,6 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { Data, EstadoOrden } from '../../services/data';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, EMPTY, exhaustMap, timer } from 'rxjs';
+import { Data, EstadoOrden } from '../../core/services/data';
 import { COLOR_ESTADO } from '../mesero/mis-pedidos/mis-pedidos';
 
 @Component({
@@ -9,10 +11,23 @@ import { COLOR_ESTADO } from '../mesero/mis-pedidos/mis-pedidos';
   styleUrl: './cocina.css',
   templateUrl: './cocina.html',
 })
-export class Cocina {
+export class Cocina implements OnInit {
   private readonly data = inject(Data);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly color = COLOR_ESTADO;
   protected readonly mensaje = signal<{ ok: boolean; texto: string } | null>(null);
+
+  ngOnInit(): void {
+    timer(0, 15_000).pipe(
+      exhaustMap(() => this.data.cargarOrdenes().pipe(
+        catchError((error) => {
+          this.mostrarError(error);
+          return EMPTY;
+        }),
+      )),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe();
+  }
 
   // HU02: órdenes pendientes ordenadas por hora de registro (orden de llegada)
   protected readonly pendientes = computed(() =>
@@ -28,7 +43,13 @@ export class Cocina {
 
   // HU03: actualización de estado respetando la secuencia
   cambiar(id: number, estado: EstadoOrden): void {
-    const r = this.data.cambiarEstado(id, estado);
-    this.mensaje.set({ ok: r.ok, texto: r.mensaje });
+    this.data.cambiarEstado(id, estado).subscribe({
+      next: (r) => this.mensaje.set({ ok: r.ok, texto: r.mensaje }),
+      error: (error) => this.mostrarError(error),
+    });
+  }
+
+  private mostrarError(error: any): void {
+    this.mensaje.set({ ok: false, texto: error.error?.mensaje ?? 'No se pudo conectar con la API.' });
   }
 }

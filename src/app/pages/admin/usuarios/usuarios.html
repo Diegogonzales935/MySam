@@ -1,0 +1,94 @@
+<h1 class="h3 titulo-pagina"><i class="bi bi-people"></i> Usuarios y roles</h1>
+<p class="text-secondary">Crea usuarios, asigna roles y controla quién puede ingresar al sistema.</p>
+
+<section class="card mb-4">
+  <div class="card-header fw-bold">
+    {{ idSeleccionado === null ? 'Registrar usuario' : 'Editar usuario' }}
+  </div>
+  <div class="card-body">
+    <form class="row g-3" (ngSubmit)="guardar()">
+      <div class="col-md-6">
+        <label for="nombreUsuario" class="form-label">Nombre</label>
+        <input id="nombreUsuario" name="nombre" class="form-control" [(ngModel)]="nombre" required maxlength="100" />
+      </div>
+      <div class="col-md-6">
+        <label for="apellidoUsuario" class="form-label">Apellido</label>
+        <input id="apellidoUsuario" name="apellido" class="form-control" [(ngModel)]="apellido" required maxlength="100" />
+      </div>
+      <div class="col-md-6">
+        <label for="usuarioLogin" class="form-label">Usuario</label>
+        <input id="usuarioLogin" name="usuario" class="form-control" [(ngModel)]="usuario" required maxlength="50" />
+      </div>
+      <div class="col-md-6">
+        <label for="correoUsuario" class="form-label">Correo</label>
+        <input id="correoUsuario" name="correo" type="email" class="form-control" [(ngModel)]="correo" />
+      </div>
+      <div class="col-md-6">
+        <label for="rolUsuario" class="form-label">Rol</label>
+        <select id="rolUsuario" name="rol" class="form-select" [(ngModel)]="rol">
+          @for (opcion of roles; track opcion) {
+            <option [value]="opcion">{{ opcion }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label for="passwordUsuario" class="form-label">
+          Contraseña {{ idSeleccionado === null ? '' : '(dejar vacía para conservarla)' }}
+        </label>
+        <input id="passwordUsuario" name="password" type="password" class="form-control"
+          [(ngModel)]="password" [required]="idSeleccionado === null" autocomplete="new-password" />
+      </div>
+      <div class="col-12 d-flex gap-2">
+        <button type="submit" class="btn btn-mysam" [disabled]="cargando()">
+          {{ idSeleccionado === null ? 'Crear usuario' : 'Guardar cambios' }}
+        </button>
+        @if (idSeleccionado !== null) {
+          <button type="button" class="btn btn-outline-secondary" (click)="limpiar()">Cancelar edición</button>
+        }
+      </div>
+    </form>
+    @if (mensaje(); as m) {
+      <div class="alert mt-3 mb-0 py-2" [class.alert-success]="m.ok" [class.alert-danger]="!m.ok" role="alert">
+        {{ m.texto }}
+      </div>
+    }
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header fw-bold d-flex justify-content-between align-items-center">
+    <span>Usuarios registrados</span>
+    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="cargando()" (click)="cargar()">
+      <i class="bi bi-arrow-clockwise"></i> Actualizar
+    </button>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Nombre</th><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+        @for (user of data.usuariosAdmin(); track user.id_usuario) {
+          <tr>
+            <td>{{ user.nombre }} {{ user.apellido }}</td>
+            <td>{{ user.usuario }}</td>
+            <td>{{ user.correo || '—' }}</td>
+            <td>{{ user.rol }}</td>
+            <td><span class="badge" [class.bg-success]="user.activo" [class.bg-secondary]="!user.activo">
+              {{ user.activo ? 'Activo' : 'Inactivo' }}
+            </span></td>
+            <td class="text-end text-nowrap">
+              <button type="button" class="btn btn-sm btn-outline-primary me-2" (click)="seleccionar(user)">Editar</button>
+              <button type="button" class="btn btn-sm" [class.btn-outline-danger]="user.activo" [class.btn-outline-success]="!user.activo"
+                [disabled]="user.id_usuario === data.usuarioActual()?.id" (click)="cambiarEstado(user)">
+                {{ user.activo ? 'Desactivar' : 'Activar' }}
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="text-center text-secondary py-4">
+            {{ cargando() ? 'Cargando usuarios…' : 'No hay usuarios para mostrar.' }}
+          </td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
